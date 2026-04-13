@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>CineSync | Premium Cinema Experience in Chennai</title>
+  <meta name="description" content="Book your favourite movies instantly at top Chennai theatres — only on CineSync." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════  PARTICLES  ═══════════════════════ -->
+<div id="particles"></div>
+
+<!-- ═══════════════════════  APP SHELL  ═══════════════════════ -->
+<div id="app">
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <div class="nav-brand">
+      <span class="brand-icon">🎬</span>
+      <span class="brand-name">CineSync</span>
+    </div>
+    <div class="nav-links">
+      <span id="nav-user" style="display:none;"></span>
+      <span id="nav-credits" style="display:none;" class="cyber-credits-badge">💎 0 CC</span>
+      <button class="btn-ghost" id="nav-admin" style="display:none;" onclick="showAdminDashboard()">Admin Panel 📊</button>
+      <button class="btn-ghost" id="nav-mybookings" style="display:none;" onclick="showMyBookings()">My Bookings</button>
+      <button class="btn-ghost" id="nav-logout"    style="display:none;" onclick="logout()">Sign Out</button>
+      <button class="btn-primary" id="nav-signin"  onclick="showAuthModal('signin')">Sign In</button>
+    </div>
+  </nav>
+
+  <!-- ══════════  AUTH MODAL  ══════════ -->
+  <div id="auth-overlay" class="overlay hidden">
+    <div class="modal glass-card">
+      <button class="modal-close" onclick="closeAuthModal()">✕</button>
+
+      <!-- Auth Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-signin"  onclick="switchTab('signin')">Sign In</button>
+        <button class="auth-tab"        id="tab-signup"  onclick="switchTab('signup')">Sign Up</button>
+        <button class="auth-tab"        id="tab-guest"   onclick="guestBrowse()">👀 Guest</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <div id="form-signin">
+        <h2 class="modal-title">Welcome Back</h2>
+        <div class="input-group">
+          <label>Username</label>
+          <input type="text" id="si-username" placeholder="Enter username" />
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" id="si-password" placeholder="Enter password" />
+        </div>
+        <button class="btn-primary full-width mt-1" onclick="login()">Sign In</button>
+        <p id="si-error" class="form-error"></p>
+      </div>
+
+      <!-- Sign Up Form -->
+      <div id="form-signup" style="display:none;">
+        <h2 class="modal-title">Create Account</h2>
+        <div class="input-group">
+          <label>Username</label>
+          <input type="text" id="su-username" placeholder="Choose a username" />
+        </div>
+        <div class="input-group">
+          <label>Email</label>
+          <input type="email" id="su-email" placeholder="Your email" />
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" id="su-password" placeholder="Min 4 characters" />
+        </div>
+        <button class="btn-primary full-width mt-1" onclick="register()">Create Account</button>
+        <p id="su-error" class="form-error"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════  HERO BANNER  ══════════ -->
+  <section id="hero" class="hero-section">
+    <div class="hero-content">
+      <div class="hero-badge">🎭 Now Showing in Chennai</div>
+      <h1 class="hero-title">Book Your<br><span class="gradient-text">Cinematic Moment</span></h1>
+      <p class="hero-sub">20 blockbusters · 10 Chennai theatres · Book instantly</p>
+      <div class="hero-actions">
+        <button class="btn-primary btn-xl" onclick="showAuthModal('signin')">Book Now</button>
+        <button class="btn-ghost btn-xl"   onclick="guestBrowse()">Browse Movies</button>
+      </div>
+    </div>
+    <div class="hero-glow"></div>
+  </section>
+
+  <!-- ══════════  DASHBOARD  ══════════ -->
+  <section id="dashboard" style="display:none;">
+    <div class="section-header">
+      <h2>Now Showing <span class="badge">2025/26</span></h2>
+      <div class="filter-pills">
+        <button class="pill active" onclick="filterMovies('all',this)">All</button>
+        <button class="pill" onclick="filterMovies('english',this)">English</button>
+        <button class="pill" onclick="filterMovies('tamil',this)">Tamil</button>
+      </div>
+    </div>
+    <div class="movie-grid" id="movie-grid"></div>
+  </section>
+
+  <!-- ══════════  BOOKING VIEW  ══════════ -->
+  <section id="booking-view" style="display:none;">
+    <button class="back-btn" onclick="goBack()">← Back</button>
+
+    <!-- Movie Header -->
+    <div class="movie-hero glass-card">
+      <img id="bv-poster" src="" alt="" class="movie-hero-poster" />
+      <div class="movie-hero-info">
+        <div class="movie-lang-badge" id="bv-lang"></div>
+        <h2 id="bv-title"></h2>
+        <div class="movie-meta-row">
+          <span class="meta-chip" id="bv-genre"></span>
+          <span class="meta-chip" id="bv-dur"></span>
+          <span class="meta-chip" id="bv-rating"></span>
+        </div>
+        <p id="bv-desc" class="movie-desc"></p>
+      </div>
+    </div>
+
+    <!-- Show Selection -->
+    <div class="shows-section">
+      <h3>Select Show</h3>
+      <div id="show-list" class="show-list"></div>
+    </div>
+
+    <!-- Seat Grid -->
+    <div id="seat-section" style="display:none;" class="seat-section">
+      <div class="theatre-info-bar">
+        <span class="theatre-icon">🏛️</span>
+        <div>
+          <div class="theatre-name" id="theatre-name-disp"></div>
+          <div class="screen-name" id="screen-name-disp"></div>
+        </div>
+      </div>
+
+      <!-- Screen & Seats Wrapped for 3D Isometric View -->
+      <div class="isometric-wrapper">
+        <div class="screen-container">
+          <div class="cinema-screen">
+            <span>SCREEN</span>
+          </div>
+          <div class="screen-light"></div>
+        </div>
+
+        <div class="seat-grid" id="seat-grid"></div>
+      </div>
+
+      <!-- Legend -->
+      <div class="seat-legend">
+        <div class="legend-item"><div class="legend-box available"></div> Available</div>
+        <div class="legend-item"><div class="legend-box selected"></div> Selected</div>
+        <div class="legend-item"><div class="legend-box locked"></div> Locked</div>
+        <div class="legend-item"><div class="legend-box booked"></div> Booked</div>
+      </div>
+
+      <!-- Summary Bar -->
+      <div class="booking-summary glass-card">
+        <div>
+          <div class="summary-label">Selected Seats</div>
+          <div class="summary-value" id="sum-seats">—</div>
+        </div>
+        <div>
+          <div class="summary-label">Total</div>
+          <div class="summary-price" id="sum-total">₹0</div>
+          <div id="surge-indicator" style="display:none; color: var(--accent); font-size: 0.75rem; font-weight: bold; margin-top: 4px;">⚡ Surge Pricing Active</div>
+          <div id="discount-indicator" style="display:none; color: var(--success); font-size: 0.75rem; font-weight: bold; margin-top: 4px;">❄️ Happy Hour Discount (20%)</div>
+        </div>
+        <div id="credits-toggle-container" class="credits-toggle-container" style="display:none;">
+          <label class="switch">
+            <input type="checkbox" id="use-credits-toggle" onchange="toggleCredits()">
+            <span class="slider round"></span>
+          </label>
+          <div class="credits-msg">Use CyberCredits (Save <span id="credits-discount-amt">₹0</span>)</div>
+        </div>
+        <button class="btn-primary btn-book" onclick="openRazorpayCheckout()">Book Tickets</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════  MY BOOKINGS  ══════════ -->
+  <section id="mybookings-view" style="display:none;">
+    <button class="back-btn" onclick="goBack()">← Back</button>
+    <h2>My Bookings</h2>
+    <div id="bookings-list" class="bookings-list"></div>
+  </section>
+
+  <!-- ══════════  ADMIN DASHBOARD  ══════════ -->
+  <section id="admin-view" style="display:none;">
+    <button class="back-btn" onclick="goBack()">← Back</button>
+    <h2>Admin <span class="gradient-text">Analytics Engine</span></h2>
+    
+    <div class="admin-stats-grid">
+      <div class="stat-card glass-card">
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-value" id="stat-rev">₹0</div>
+      </div>
+      <div class="stat-card glass-card">
+        <div class="stat-label">Tickets Sold</div>
+        <div class="stat-value" id="stat-bks">0</div>
+      </div>
+      <div class="stat-card glass-card">
+        <div class="stat-label">Total Users</div>
+        <div class="stat-value" id="stat-users">0</div>
+      </div>
+      <div class="stat-card glass-card">
+        <div class="stat-label">CyberCredits in Economy</div>
+        <div class="stat-value" id="stat-credits">0 CC</div>
+      </div>
+    </div>
+    
+    <div class="admin-charts-grid">
+      <div class="chart-container glass-card">
+        <canvas id="revenueChart"></canvas>
+      </div>
+      <div class="chart-container glass-card">
+        <canvas id="theatreChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /app -->
+
+<!-- ══════════  RAZORPAY MODAL (SIMULATED) ══════════ -->
+<div id="razorpay-overlay" class="overlay hidden">
+  <div class="modal razorpay-modal rzp-glass-card">
+    <div class="rzp-header">
+      <div class="rzp-logo">
+        <div class="rzp-icon">₹</div>
+        <span class="rzp-text">Razorpay</span>
+      </div>
+      <button class="modal-close rzp-close" onclick="closeRazorpayModal()">✕</button>
+    </div>
+    
+    <div class="rzp-body">
+      <div class="rzp-amount-sec">
+        <p class="rzp-merchant">CineSync Secure Checkout</p>
+        <h3 id="rzp-total-amount">₹0.00</h3>
+      </div>
+      
+      <div class="rzp-methods">
+        <label>Select Payment Method</label>
+        <div class="rzp-method-list">
+          <div class="rzp-method active" onclick="switchRzpMethod('card', this)">💳 Credit / Debit Card</div>
+          <div class="rzp-method" onclick="switchRzpMethod('upi', this)">📱 UPI / QR</div>
+          <div class="rzp-method" onclick="switchRzpMethod('net', this)">🏦 Netbanking</div>
+        </div>
+      </div>
+      
+      <div class="rzp-card-details" id="rzp-card-ui">
+        <input type="text" placeholder="Card Number (Mock) 4111 1111 ..." class="rzp-input" />
+        <div class="rzp-row">
+          <input type="text" placeholder="MM/YY" class="rzp-input" />
+          <input type="password" placeholder="CVV" class="rzp-input" />
+        </div>
+      </div>
+
+      <div class="rzp-card-details" id="rzp-upi-ui" style="display: none;">
+        <input type="text" placeholder="Enter UPI ID (e.g., user@upi)" class="rzp-input" />
+        <div style="text-align: center; margin-top: 10px; color: var(--muted); font-size: 0.8rem;">
+           <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg" style="width: 80px; filter: invert(1) opacity(0.5); border-radius: 8px;" alt="QR"><br>
+           Scan to Pay
+        </div>
+      </div>
+
+      <div class="rzp-card-details" id="rzp-net-ui" style="display: none;">
+        <select class="rzp-input" style="color: #fff; background: rgba(0,0,0,0.3);">
+          <option>HDFC Bank</option>
+          <option>SBI</option>
+          <option>ICICI Bank</option>
+          <option>Axis Bank</option>
+        </select>
+      </div>
+      
+      <button class="btn-rzp-pay" id="rzp-pay-btn" onclick="processRazorpayPayment()">Pay Now</button>
+      <div id="rzp-loader" class="rzp-loader hidden">
+        <div class="spinner"></div>
+        <span>Processing via Secure Gateway...</span>
+      </div>
+    </div>
+    
+    <div class="rzp-footer">
+      <span class="rzp-lock">🔒</span> Secured by Razorpay
+    </div>
+  </div>
+</div>
+
+<!-- ══════════  SUCCESS MODAL  ══════════ -->
+<div id="success-overlay" class="overlay hidden">
+  <div class="modal glass-card success-modal">
+    <div class="success-icon">✓</div>
+    <h2>Booking Confirmed!</h2>
+    <div id="qrcode-container" class="qr-container"></div>
+    <div id="ticket-info" class="ticket-info"></div>
+    <button class="btn-primary full-width mt-1" onclick="closeSuccessModal()">🎉 Awesome!</button>
+  </div>
+</div>
+
+<!-- ══════════  TOAST  ══════════ -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

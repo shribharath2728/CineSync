@@ -23,7 +23,11 @@ public class SecurityConfiguration {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/index.html", "/app.js", "/style.css", "/api/auth/**", "/api/movies/**", "/api/shows/**").permitAll()
+                        .requestMatchers("/", "/index.html", "/app.js", "/style.css",
+                                "/api/auth/**", "/api/movies/**", "/api/shows/**",
+                                "/api/seats/**", "/api/admin/**", "/api/book",
+                                "/api/lock_seat", "/api/unlock_seat", "/api/mybookings")
+                        .permitAll()
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

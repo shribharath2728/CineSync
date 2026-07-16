@@ -1,25 +1,25 @@
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\service\BookingService.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\model\Movie.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\service\AuthenticationService.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\security\SecurityConfiguration.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\security\JwtService.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\security\JwtAuthenticationFilter.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\dto\LoginRequest.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\model\Seat.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\controller\AuthenticationController.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\repository\BookingRepository.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\controller\PaymentController.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\security\ApplicationConfig.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\CineSyncApplication.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\model\User.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\model\Show.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\service\PaymentService.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\repository\UserRepository.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\controller\BookingController.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\dto\RegisterRequest.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\model\Booking.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\repository\ShowRepository.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\repository\MovieRepository.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\repository\SeatRepository.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\controller\CinemaController.java
-E:\DBMS Mini Project\CinemaBooking\src\main\java\com\cinesync\dto\AuthResponse.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\model\Movie.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\repository\MovieRepository.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\CineSyncApplication.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\repository\BookingRepository.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\controller\AuthenticationController.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\dto\LoginRequest.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\model\Seat.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\service\AuthenticationService.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\repository\SeatRepository.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\security\SecurityConfiguration.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\security\ApplicationConfig.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\controller\CinemaController.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\repository\ShowRepository.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\controller\PaymentController.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\dto\RegisterRequest.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\model\Booking.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\security\JwtService.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\model\Show.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\service\PaymentService.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\security\JwtAuthenticationFilter.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\model\User.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\repository\UserRepository.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\dto\AuthResponse.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\controller\BookingController.java
+E:\CineSync\CinemaBooking\src\main\java\com\cinesync\service\BookingService.java

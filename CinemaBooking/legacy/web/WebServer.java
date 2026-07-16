@@ -396,24 +396,38 @@ public class WebServer {
             if (handleOptions(ex)) return;
             Map<String, Object> stats = new HashMap<>();
             try (Connection conn = DBConnection.getConnection()) {
-                ResultSet r1 = conn.createStatement().executeQuery("SELECT SUM(total_price) as rev, COUNT(booking_id) as bks FROM bookings");
-                if (r1.next()) { stats.put("total_revenue", r1.getDouble("rev")); stats.put("total_bookings", r1.getInt("bks")); }
+                try (Statement stmt1 = conn.createStatement();
+                     ResultSet r1 = stmt1.executeQuery("SELECT SUM(total_price) as rev, COUNT(booking_id) as bks FROM bookings")) {
+                    if (r1.next()) {
+                        stats.put("total_revenue", r1.getDouble("rev"));
+                        stats.put("total_bookings", r1.getInt("bks"));
+                    }
+                }
                 
-                ResultSet r2 = conn.createStatement().executeQuery("SELECT COUNT(user_id) as users, SUM(cyber_credits) as cred FROM users");
-                if (r2.next()) { stats.put("total_users", r2.getInt("users")); stats.put("total_credits", r2.getInt("cred")); }
+                try (Statement stmt2 = conn.createStatement();
+                     ResultSet r2 = stmt2.executeQuery("SELECT COUNT(user_id) as users, SUM(cyber_credits) as cred FROM users")) {
+                    if (r2.next()) {
+                        stats.put("total_users", r2.getInt("users"));
+                        stats.put("total_credits", r2.getInt("cred"));
+                    }
+                }
                 
-                List<Map<String,Object>> theatres = new ArrayList<>();
-                ResultSet r3 = conn.createStatement().executeQuery(
-                "SELECT s.theatre_name, COUNT(b.booking_id) as c FROM bookings b JOIN shows s ON b.show_id=s.show_id GROUP BY s.theatre_name ORDER BY c DESC LIMIT 4");
-                while(r3.next()) {
-                    Map<String,Object> t = new HashMap<>();
-                    t.put("name", r3.getString("theatre_name"));
-                    t.put("count", r3.getInt("c"));
-                    theatres.add(t);
+                List<Map<String, Object>> theatres = new ArrayList<>();
+                try (Statement stmt3 = conn.createStatement();
+                     ResultSet r3 = stmt3.executeQuery(
+                         "SELECT s.theatre_name, COUNT(b.booking_id) as c FROM bookings b JOIN shows s ON b.show_id=s.show_id GROUP BY s.theatre_name ORDER BY c DESC LIMIT 4")) {
+                    while (r3.next()) {
+                        Map<String, Object> t = new HashMap<>();
+                        t.put("name", r3.getString("theatre_name"));
+                        t.put("count", r3.getInt("c"));
+                        theatres.add(t);
+                    }
                 }
                 stats.put("top_theatres", theatres);
                 sendJSON(ex, gson.toJson(stats), 200);
-            } catch (Exception e) { sendJSON(ex, err(e.getMessage()), 500); }
+            } catch (Exception e) {
+                sendJSON(ex, err(e.getMessage()), 500);
+            }
         }
     }
 

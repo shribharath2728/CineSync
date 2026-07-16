@@ -43,6 +43,7 @@ public class DBInitializer {
 
     private static void dropAndRecreate(Connection conn) throws SQLException {
         Statement stmt = conn.createStatement();
+        stmt.execute("SET FOREIGN_KEY_CHECKS = 0");
         // Drop in FK order
         stmt.execute("DROP TABLE IF EXISTS bookings");
         stmt.execute("DROP TABLE IF EXISTS seats");
@@ -54,7 +55,7 @@ public class DBInitializer {
         // Users (with email for Sign Up)
         stmt.execute(
             "CREATE TABLE users (" +
-            "  user_id  INT PRIMARY KEY AUTO_INCREMENT," +
+            "  user_id  BIGINT PRIMARY KEY AUTO_INCREMENT," +
             "  username VARCHAR(50) UNIQUE NOT NULL," +
             "  email    VARCHAR(100)," +
             "  password VARCHAR(100) NOT NULL," +
@@ -66,7 +67,7 @@ public class DBInitializer {
         // Movies (with poster_url)
         stmt.execute(
             "CREATE TABLE movies (" +
-            "  movie_id    INT PRIMARY KEY AUTO_INCREMENT," +
+            "  movie_id    BIGINT PRIMARY KEY AUTO_INCREMENT," +
             "  title       VARCHAR(100) NOT NULL," +
             "  genre       VARCHAR(60)," +
             "  duration    INT," +
@@ -81,8 +82,8 @@ public class DBInitializer {
         // Shows (with theatre_name)
         stmt.execute(
             "CREATE TABLE shows (" +
-            "  show_id      INT PRIMARY KEY AUTO_INCREMENT," +
-            "  movie_id     INT," +
+            "  show_id      BIGINT PRIMARY KEY AUTO_INCREMENT," +
+            "  movie_id     BIGINT," +
             "  show_date    DATE NOT NULL," +
             "  show_time    VARCHAR(20) NOT NULL," +
             "  screen       VARCHAR(30) DEFAULT 'Screen 1'," +
@@ -96,11 +97,11 @@ public class DBInitializer {
         // Seats
         stmt.execute(
             "CREATE TABLE seats (" +
-            "  seat_id     INT PRIMARY KEY AUTO_INCREMENT," +
-            "  show_id     INT," +
+            "  seat_id     BIGINT PRIMARY KEY AUTO_INCREMENT," +
+            "  show_id     BIGINT," +
             "  seat_number VARCHAR(10) NOT NULL," +
             "  is_booked   BOOLEAN DEFAULT false," +
-            "  locked_user_id INT," +
+            "  locked_user_id BIGINT," +
             "  lock_time      TIMESTAMP," +
             "  FOREIGN KEY (show_id) REFERENCES shows(show_id) ON DELETE CASCADE" +
             ")"
@@ -109,9 +110,9 @@ public class DBInitializer {
         // Bookings
         stmt.execute(
             "CREATE TABLE bookings (" +
-            "  booking_id   INT PRIMARY KEY AUTO_INCREMENT," +
-            "  user_id      INT," +
-            "  show_id      INT," +
+            "  booking_id   BIGINT PRIMARY KEY AUTO_INCREMENT," +
+            "  user_id      BIGINT," +
+            "  show_id      BIGINT," +
             "  seat_numbers VARCHAR(300) NOT NULL," +
             "  total_price  DECIMAL(8,2)," +
             "  booked_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP," +
@@ -120,6 +121,7 @@ public class DBInitializer {
             "  FOREIGN KEY (show_id) REFERENCES shows(show_id)" +
             ")"
         );
+        stmt.execute("SET FOREIGN_KEY_CHECKS = 1");
         stmt.close();
         System.out.println("[DB] Fresh tables created.");
     }

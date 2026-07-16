@@ -18,6 +18,7 @@ public class Seat {
 
     @ManyToOne
     @JoinColumn(name = "show_id", nullable = false)
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties("seats")
     private Show show;
 
     @Column(nullable = false)

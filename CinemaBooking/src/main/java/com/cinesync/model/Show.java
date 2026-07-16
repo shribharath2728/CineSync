@@ -19,6 +19,7 @@ public class Show {
 
     @ManyToOne
     @JoinColumn(name = "movie_id", nullable = false)
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties("shows")
     private Movie movie;
 
     @Column(nullable = false)

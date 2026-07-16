@@ -646,3 +646,160 @@ function switchRzpMethod(method, el) {
 
 // Keyboard close
 document.addEventListener('keydown', e => { if (e.key==='Escape') { closeAuthModal(); closeSuccessModal(); } });
+
+// ── Admin Panel: Tab Switching ──────────────────
+function switchAdminTab(tab, el) {
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('admin-analytics-tab').style.display = 'none';
+  document.getElementById('admin-movies-tab').style.display = 'none';
+  document.getElementById('admin-shows-tab').style.display = 'none';
+  document.getElementById(`admin-${tab}-tab`).style.display = 'block';
+
+  if (tab === 'movies') loadAdminMovieList();
+  if (tab === 'shows') populateMovieDropdown();
+}
+
+// ── Admin Panel: Add Movie ──────────────────────
+async function adminAddMovie() {
+  const title    = document.getElementById('am-title').value.trim();
+  const genre    = document.getElementById('am-genre').value.trim();
+  const duration = parseInt(document.getElementById('am-duration').value) || 0;
+  const language = document.getElementById('am-language').value.trim();
+  const rating   = document.getElementById('am-rating').value.trim();
+  const poster   = document.getElementById('am-poster').value.trim();
+  const desc     = document.getElementById('am-desc').value.trim();
+  const trailer  = document.getElementById('am-trailer').value.trim();
+  const status   = document.getElementById('am-status');
+
+  if (!title) { status.textContent = 'Movie title is required.'; status.className = 'form-error'; return; }
+
+  try {
+    const res = await fetchApi('/api/admin/movies', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title, genre, duration, language, rating,
+        poster_url: poster, description: desc, trailer_id: trailer
+      })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      status.textContent = `✅ "${title}" added successfully!`;
+      status.className = 'form-error form-success';
+      // Clear form
+      ['am-title','am-genre','am-duration','am-language','am-rating','am-poster','am-desc','am-trailer']
+        .forEach(id => document.getElementById(id).value = '');
+      toast(`Movie "${title}" added! 🎬`, 'ok');
+      loadAdminMovieList();
+    } else {
+      status.textContent = data.error || 'Failed to add movie.';
+      status.className = 'form-error';
+    }
+  } catch (e) {
+    status.textContent = 'Server error: ' + e.message;
+    status.className = 'form-error';
+  }
+}
+
+// ── Admin Panel: Load Movie List ────────────────
+async function loadAdminMovieList() {
+  const list = document.getElementById('admin-movie-list');
+  list.innerHTML = '<div class="skeleton" style="height:70px;border-radius:14px"></div>'.repeat(4);
+  try {
+    const res = await fetchApi('/api/movies');
+    const movies = await res.json();
+    list.innerHTML = '';
+    if (!movies.length) { list.innerHTML = '<p style="color:var(--muted)">No movies in the database.</p>'; return; }
+    movies.forEach(m => {
+      const card = document.createElement('div');
+      card.className = 'admin-movie-card';
+      card.innerHTML = `
+        <div class="admin-movie-info">
+          <h4>${m.title}</h4>
+          <p>${m.language || ''} · ${m.genre || ''} · ${m.duration || 0} min</p>
+        </div>
+        <button class="btn-delete" onclick="adminDeleteMovie(${m.movie_id}, '${m.title.replace(/'/g,"\\'")}')">🗑 Delete</button>`;
+      list.appendChild(card);
+    });
+  } catch { list.innerHTML = '<p style="color:var(--muted)">Error loading movies.</p>'; }
+}
+
+// ── Admin Panel: Delete Movie ───────────────────
+async function adminDeleteMovie(movieId, title) {
+  if (!confirm(`Are you sure you want to delete "${title}"? This will also remove all its shows and seats.`)) return;
+  try {
+    const res = await fetchApi(`/api/admin/movies/${movieId}`, { method: 'DELETE' });
+    if (res.ok) {
+      toast(`"${title}" deleted successfully 🗑`, 'ok');
+      loadAdminMovieList();
+    } else {
+      const data = await res.json();
+      toast(data.error || 'Failed to delete movie', 'error');
+    }
+  } catch { toast('Server error while deleting movie', 'error'); }
+}
+
+// ── Admin Panel: Populate Movie Dropdown ────────
+async function populateMovieDropdown() {
+  const select = document.getElementById('as-movie');
+  select.innerHTML = '<option value="">Loading...</option>';
+  try {
+    const res = await fetchApi('/api/movies');
+    const movies = await res.json();
+    select.innerHTML = '<option value="">-- Select a Movie --</option>';
+    movies.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m.movie_id;
+      opt.textContent = `${m.title} (${m.language || 'N/A'})`;
+      select.appendChild(opt);
+    });
+  } catch { select.innerHTML = '<option value="">Error loading movies</option>'; }
+}
+
+// ── Admin Panel: Schedule Show ──────────────────
+async function adminScheduleShow() {
+  const movieId  = document.getElementById('as-movie').value;
+  const theatre  = document.getElementById('as-theatre').value.trim();
+  const screen   = document.getElementById('as-screen').value.trim() || 'Screen 1';
+  const date     = document.getElementById('as-date').value;
+  const time     = document.getElementById('as-time').value;
+  const price    = parseFloat(document.getElementById('as-price').value) || 0;
+  const status   = document.getElementById('as-status');
+
+  if (!movieId) { status.textContent = 'Please select a movie.'; status.className = 'form-error'; return; }
+  if (!theatre) { status.textContent = 'Theatre name is required.'; status.className = 'form-error'; return; }
+  if (!date)    { status.textContent = 'Show date is required.'; status.className = 'form-error'; return; }
+  if (price <= 0) { status.textContent = 'Ticket price must be greater than 0.'; status.className = 'form-error'; return; }
+
+  try {
+    const res = await fetchApi('/api/admin/shows', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        movie_id: parseInt(movieId),
+        theatre_name: theatre,
+        screen: screen,
+        show_date: date,
+        show_time: time,
+        price: price
+      })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      status.textContent = `✅ Show scheduled! 60 seats generated automatically.`;
+      status.className = 'form-error form-success';
+      toast('Show scheduled with 60 seats! 🎭', 'ok');
+      // Reset some fields
+      document.getElementById('as-theatre').value = '';
+      document.getElementById('as-date').value = '';
+    } else {
+      status.textContent = data.error || 'Failed to schedule show.';
+      status.className = 'form-error';
+    }
+  } catch (e) {
+    status.textContent = 'Server error: ' + e.message;
+    status.className = 'form-error';
+  }
+}
+
